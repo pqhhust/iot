@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15  # Latest stable PostgreSQL version
+    container_name: iot_postgres
+    environment:
+      POSTGRES_DB: iot_farm_db
+      POSTGRES_USER: iot_user
+      POSTGRES_PASSWORD: iot_password  # Change this in production!
+    ports:
+      - "5432:5432"  # Expose PostgreSQL port
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Persist data across restarts
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

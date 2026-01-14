@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IoT Smart Farm Dashboard - Monitor and control your smart farming system">
+    <meta name="theme-color" content="#0f172a">
+    
+    <title>IoT Smart Farm Dashboard</title>
+    
+    <!-- Preconnect for Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <span class="logo-text">SmartFarm</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="nav-menu">
+            <a class="nav-link active" href="#" data-page="dashboard">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-link" href="#" data-page="analytics">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a class="nav-link" href="#" data-page="devices">
+                <i class="fas fa-microchip"></i>
+                <span>Devices</span>
+            </a>
+            <a class="nav-link" href="#" data-page="alerts">
+                <i class="fas fa-bell"></i>
+                <span>Alerts</span>
+                <span class="nav-badge" id="alertBadge"></span>
+            </a>
+            <a class="nav-link" href="#" data-page="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <span>System Online</span>
+            </div>
+            <div class="version-info">v1.0.0</div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="header-title">
+                    <h1>IoT Dashboard</h1>
+                    <p>Monitor and control your smart farming system</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="status-badge" id="connectionBadge">
+                    <span class="status-dot checking" id="connectionDot"></span>
+                    <span id="connectionStatus">Checking...</span>
+                </div>
+                <button class="btn btn-primary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <section class="stats-grid" id="statsGrid">
+            <!-- Temperature Card -->
+            <article class="stat-card temperature">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="stat-trend" id="tempTrend">
+                        <i class="fas fa-minus"></i>
+                        <span>0%</span>
+                    </div>
+                </div>
+                <div class="stat-value" id="tempValue">--°C</div>
+                <div class="stat-label">Temperature</div>
+                <div class="stat-progress">
+                    <div class="progress-bar temperature" id="tempProgress" style="width: 0%"></div>
+                </div>
+                <div class="stat-range">
+                    <span>0°C</span>
+                    <span>50°C</span>
+                </div>
+            </article>
+
+            <!-- Humidity Card -->
+            <article class="stat-card humidity">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="stat-trend" id="humidTrend">
+                        <i class="fas fa-minus"></i>
+                        <span>0%</span>
+                    </div>
+                </div>
+                <div class="stat-value" id="humidValue">--%</div>
+                <div class="stat-label">Humidity</div>
+                <div class="stat-progress">
+                    <div class="progress-bar humidity" id="humidProgress" style="width: 0%"></div>
+                </div>
+                <div class="stat-range">
+                    <span>0%</span>
+                    <span>Threshold: 50%</span>
+                </div>
+            </article>
+
+            <!-- Pump Status Card -->
+            <article class="stat-card pump">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <i class="fas fa-faucet"></i>
+                    </div>
+                    <div class="pump-indicator" id="pumpIndicator"></div>
+                </div>
+                <div class="stat-value" id="pumpStatus">OFF</div>
+                <div class="stat-label">Water Pump</div>
+                <div class="stat-info">
+                    <span class="info-label">Mode:</span>
+                    <span class="info-value">Automatic</span>
+                </div>
+            </article>
+
+            <!-- Network Status Card -->
+            <article class="stat-card network">
+                <div class="stat-header">
+                    <div class="stat-icon">
+                        <i class="fas fa-wifi"></i>
+                    </div>
+                    <div class="network-bars" id="networkBars">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="stat-value" id="networkStatus">--</div>
+                <div class="stat-label">Network</div>
+                <div class="stat-info">
+                    <span class="info-label">Latency:</span>
+                    <span class="info-value" id="networkLatency">--ms</span>
+                </div>
+            </article>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <!-- Main Trend Chart -->
+            <div class="chart-card main-chart">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-area"></i>
+                        Sensor Data Trend
+                    </h3>
+                    <div class="chart-controls">
+                        <div class="chart-tabs">
+                            <button class="chart-tab active" data-period="live">Live</button>
+                            <button class="chart-tab" data-period="1h">1H</button>
+                            <button class="chart-tab" data-period="24h">24H</button>
+                        </div>
+                        <button class="btn btn-sm btn-outline" id="btnChartOptions">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-wrapper">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-color temperature"></span>
+                            <span>Temperature</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color humidity"></span>
+                            <span>Humidity</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gauge Card -->
+            <div class="chart-card gauge-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Live Reading
+                    </h3>
+                </div>
+                <div class="gauge-container">
+                    <svg class="gauge" viewBox="0 0 200 200" id="gaugeSvg">
+                        <defs>
+                            <linearGradient id="tempGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#f59e0b"/>
+                                <stop offset="100%" style="stop-color:#ef4444"/>
+                            </linearGradient>
+                            <linearGradient id="humidGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#06b6d4"/>
+                                <stop offset="100%" style="stop-color:#3b82f6"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="gauge-bg" cx="100" cy="100" r="80"/>
+                        <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="80"/>
+                    </svg>
+                    <div class="gauge-center">
+                        <div class="gauge-value" id="gaugeValue">--</div>
+                        <div class="gauge-unit" id="gaugeUnit">°C</div>
+                        <div class="gauge-label" id="gaugeLabel">Temperature</div>
+                    </div>
+                </div>
+                <div class="gauge-controls">
+                    <button class="btn btn-outline active" id="btnGaugeTemp" data-type="temperature">
+                        <i class="fas fa-thermometer-half"></i>
+                        Temp
+                    </button>
+                    <button class="btn btn-outline" id="btnGaugeHumid" data-type="humidity">
+                        <i class="fas fa-tint"></i>
+                        Humid
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Control Panel -->
+        <section class="control-section">
+            <!-- Device Controls -->
+            <div class="control-card">
+                <div class="control-header">
+                    <h3 class="control-title">
+                        <i class="fas fa-sliders-h"></i>
+                        Device Controls
+                    </h3>
+                </div>
+                
+                <div class="control-body">
+                    <!-- Pump Control -->
+                    <div class="control-item">
+                        <div class="control-info">
+                            <div class="control-icon pump">
+                                <i class="fas fa-faucet"></i>
+                            </div>
+                            <div class="control-details">
+                                <div class="control-name">Water Pump</div>
+                                <div class="control-status" id="pumpModeText">Automatic Mode (Read-only)</div>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="pumpToggle" disabled>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="control-actions">
+                        <h4 class="actions-title">Quick Actions</h4>
+                        <div class="action-buttons">
+                            <button class="btn btn-action" id="btnCheckConnection">
+                                <div class="btn-icon">
+                                    <i class="fas fa-plug"></i>
+                                </div>
+                                <span>Check Connection</span>
+                            </button>
+                            <button class="btn btn-action" id="btnSendCloud">
+                                <div class="btn-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <span>Send to Cloud</span>
+                            </button>
+                            <button class="btn btn-action" id="btnExportData">
+                                <div class="btn-icon">
+                                    <i class="fas fa-download"></i>
+                                </div>
+                                <span>Export Data</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="control-card activity-card">
+                <div class="control-header">
+                    <h3 class="control-title">
+                        <i class="fas fa-history"></i>
+                        Activity Log
+                    </h3>
+                    <button class="btn btn-sm btn-outline" id="btnClearLog">
+                        <i class="fas fa-trash-alt"></i>
+                        Clear
+                    </button>
+                </div>
+                
+                <div class="activity-log" id="activityLog">
+                    <!-- Activity items will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-left">
+                <span>Last updated: <strong id="lastUpdated">--</strong></span>
+            </div>
+            <div class="footer-right">
+                <span>IoT Smart Farm Dashboard © 2026</span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Overlay for mobile sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Custom Scripts -->
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
